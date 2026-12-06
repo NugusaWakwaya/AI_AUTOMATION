@@ -4,6 +4,7 @@ A lightweight, program-controlled(Harness) AI automation framework built with No
 
 ## Features
 
+<<<<<<< HEAD
     - **Program-Controlled Workflow**: AI helps plan and fill parameters, but execution is controlled by program code
     - **Restricted Planning**: Planning uses only known skill names from the skill registry
     - **Workflow Template Reuse**: Approved/reusable workflows are cached in SQLite and reused on future matching requests
@@ -16,15 +17,33 @@ A lightweight, program-controlled(Harness) AI automation framework built with No
     - **Admin Workflow Control**: Activate, disable, reject, list, or delete saved workflows from CLI
 
     ---
+=======
+    - *Program-Controlled Workflow**: AI helps plan and fill parameters, but execution is controlled by program code
+    - *Restricted Planning**: Planning uses only known skill names from the skill registry
+    - *Workflow Template Reuse**: Approved/reusable workflows are cached in SQLite and reused on future matching requests
+    - *Request Normalization**: Variable parts in user requests such as URLs, emails, quoted strings, and numbers can be normalized into         reusable templates
+    - *Dynamic Skill Registry**: Easily add new capabilities by dropping skill files into the `src/skills/` directory
+    - *State Machine**: Robust task and step status management with SQLite persistence
+    - *Inter-Step Data Flow**: Previous step outputs automatically feed into later steps
+    - *Local LLM Integration**: Uses Ollama for AI capabilities
+    - *Event Tracking**: Comprehensive logging of task and step events
+    - *Admin Workflow Control**: Activate, disable, reject, list, or delete saved workflows from CLI
+
+
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
 
 ## Core Idea
 
 This project is designed around one main principle:
 
-**AI can help generate plans, but the program must remain the final controller of execution.**
+AI can help generate plans, but the program must remain the final controller of execution.
 
 Instead of letting the LLM freely define the entire workflow at runtime every time, this framework:
+<<<<<<< HEAD
 
+=======
+    
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
     1. Uses AI to select skills from a restricted skill set
     2. Validates the returned plan in code
     3. Executes each step in code
@@ -33,20 +52,29 @@ Instead of letting the LLM freely define the entire workflow at runtime every ti
 
 This reduces randomness and improves repeatability.
 
----
 
-## Architecture
 
-### Core Components
+# Architecture
 
+<<<<<<< HEAD
     - **Task Engine**: Orchestrates planning → step building → execution
     - **Skill Registry**: Dynamically loads atomic skills from `src/skills/`
     - **LLM Provider**: Handles communication with Ollama API
     - **Task Repository**: SQLite persistence, task/step/event tracking, workflow template storage
     - **Prompt Builder**: Builds prompts for planning and parameter filling
     - **Validators**: Program-side validation of AI outputs before state transitions
+=======
+##Core Components
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
 
-### Skill System
+    - *Task Engine: Orchestrates planning → step building → execution
+    - *Skill Registry: Dynamically loads atomic skills from `src/skills/`
+    - *LLM Provider: Handles communication with Ollama API
+    - *Task Repository: SQLite persistence, task/step/event tracking, workflow template storage
+    - *Prompt Builder: Builds prompts for planning and parameter filling
+    - *Validators: Program-side validation of AI outputs before state transitions
+
+## Skill System
 
 Skills are atomic, reusable capabilities. Each skill defines:
 
@@ -57,14 +85,17 @@ Skills are atomic, reusable capabilities. Each skill defines:
     - `execute()`: Implementation function
     - `validate()`: Output validation function
 
----
 
-## Workflow
+# Workflow
 
-### 1. Planning
+## 1. Planning
 The framework first tries to find an existing workflow template by normalized request template.
 
+<<<<<<< HEAD
     If found:
+=======
+If found:
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
     - Reuse the saved workflow directly if the workflow is active
     - If the workflow is inactive, require human to approve or reject the template before proceeding
 
@@ -73,7 +104,7 @@ If not found:
     - Ask the LLM to select and order skills using only available skill names
     - Save the newly created workflow template with status `inactive` by default when `workflow.autoActivate` is `false`
 
-### 2. Building Steps
+## 2. Building Steps
 The framework asks the LLM to fill in the payload for each planned skill using:
     - user raw input
     - skill payload definition
@@ -82,13 +113,20 @@ The framework asks the LLM to fill in the payload for each planned skill using:
 For a newly created workflow template, the framework also forms a structured workflow definition to record which parameters for each planned skill can be retrieved from the target input.
 
 After human approval, this structured workflow becomes a guardrail for future requests that fit the same normalized template:
+<<<<<<< HEAD
     - it confirms the planned skill sequence is correct for this template
     - it confirms which skill parameters should be retrievable from this kind of input
     - if a future parameter extraction misses a parameter that the approved template says should be present, the framework can retry extraction up to `workflow.fillParameter.maxFillParameterRetryCount` times based on that guardrail
+=======
+        - it confirms the planned skill sequence is correct for this template
+        - it confirms which skill parameters should be retrievable from this kind of input
+        - if a future parameter extraction misses a parameter that the approved template says should be present, the framework can retry              extraction up to `workflow.fillParameter.maxFillParameterRetryCount` times based on that guardrail
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
 
-### 3. Execution
+# 3. Execution
 The program executes steps in order and validates results step by step.
 
+<<<<<<< HEAD
 ### 4. Persistence
     If a workflow was newly generated by restricted planning and passes validation, it is saved as a reusable workflow template. The default value of `workflow.autoActivate` is `false`, so the framework creates the workflow template on the first matching request and saves it with status `inactive`. When a later request fits the same template and the template is still `inactive`, the framework requires human to approve or reject the template before proceeding. Once approved, the template can be reused automatically for future matching requests. You can change the default behavior via config.json's `workflow.autoActivate` field.
 
@@ -102,6 +140,20 @@ The program executes steps in order and validates results step by step.
     - `steps`
 
     ---
+=======
+# 4. Persistence
+    If a workflow was newly generated by restricted planning and passes validation, it is saved as a reusable workflow template. The          default value of `workflow.autoActivate` is `false`, so the framework creates the workflow template on the first matching request         and saves it with status `inactive`. When a later request fits the same template and the template is still `inactive`, the                framework requires human to approve or reject the template before proceeding. Once approved, the template can be reused                    automatically for future matching requests. You can change the default behavior via config.json's `workflow.autoActivate` field.
+
+# 5. Output
+The final output includes:
+        - `taskId`
+        - `workflowId`
+        - `workflowSource`
+        - `normalizedRequestTemplate`
+        - `plan`
+        - `steps`
+
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
 
 ## Workflow Template Reuse
 
@@ -109,6 +161,7 @@ A major part of this framework is **workflow template caching**.
 
 Example:
 
+<<<<<<< HEAD
     User request:
     ```text
     Summarize page www.example.com then send to example@example.com
@@ -118,52 +171,79 @@ Example:
     ```text
     Summarize page <URL> then send to <EMAIL>
     ```
+=======
+      User request:
+      ```text
+      Summarize page www.example.com then send to example@example.com
+      ```
+
+Normalized template:
+      ```text
+      Summarize page <URL> then send to <EMAIL>
+      ```
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
 
 If this normalized template has already been saved in the database with an active workflow, the framework can skip planning and directly reuse the workflow.
 
 If an active workflow failed during the execution, it will be set to "inactive" status automatically. This can be configured in config.json's `workflow.autoInactivate` field.
 
-### Supported normalization examples
+## Supported normalization examples
 
     - URL → `<URL>`
     - email → `<EMAIL>`
     - quoted string → `"<STRING>"` or `'<STRING>'`
     - number → `<NUMBER>`
 
+<<<<<<< HEAD
     Example:
+=======
+Example:
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
     ```text
     Convert{id: 123, description: "item description"}into XML format
     ```
 
+<<<<<<< HEAD
     Normalized:
+=======
+Normalized:
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
     ```text
     Convert{id: <NUMBER>, description: "<STRING>"}into XML format
     ```
 
 This improves workflow reuse without relying on embeddings or fuzzy semantic matching.
 
----
+
 
 ## Workflow Status
 
 Saved workflows use the following statuses:
+<<<<<<< HEAD
 
+=======
+    
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
     - `active`: can be reused automatically
     - `inactive`: temporarily disabled from reuse
     - `rejected`: marked as incorrect and should not be reused
 
 You can also physically delete a workflow record if needed.
 
----
 
 ## Installation
 
+<<<<<<< HEAD
   ### Prerequisites
+=======
+## Prerequisites
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
 
     - Node.js 18+
     - Ollama
     - SQLite3
 
+<<<<<<< HEAD
   ### Setup
 
   1. Clone the repository:
@@ -186,10 +266,34 @@ You can also physically delete a workflow record if needed.
     ```bash
     # update config.json as needed
     ```
+=======
+## Setup
 
----
+1. Clone the repository:
+      ```bash
+      git clone https://github.com/aotol/AI_AUTOMATION.git
+      cd AI_AUTOMATION
+      ```
+
+2. Install dependencies:
+      ```bash
+      npm install
+      ```
+
+3. Pull your Ollama model:
+      ```bash
+      ollama pull gemma4:e4b
+      ```
+
+4. Edit your configuration:
+      ```bash
+      # update config.json as needed
+      ```
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
+
 
 ## Configuration
+<<<<<<< HEAD
 
 Edit `config.json`:
 
@@ -241,17 +345,119 @@ Edit `config.json`:
           "tls": true
         }
       }
+=======
+    
+    Edit `config.json`:
+    
+    ```json
+    {
+      "llm": {
+        "provider": "ollama",
+        "baseUrl": "http://localhost:11434",
+        "model": "gemma4:e4b",
+        "timeoutMs": 120000,
+        "maxOutputTokens": 4000,
+        "maxInputChars": 10000,
+        "isReasoningModel": false,
+        "reasoningStripMode": "auto"
+      },
+      "sqlite": {
+        "path": "data/tasks.db"
+      },
+      "input": {
+        "maxLength": 10000
+      },
+      "output": {
+        "maxLength": 50000
+      },
+      "workflow": {
+        "autoActivate": false,
+        "autoInactivate": true,
+        "fillParameter": {
+          "maxFillParameterRetryCount": 3
+        }
+      },
+      "email": {
+        "provider": "smtp",
+        "smtp": {
+          "name": "AI Automation Framework",
+          "host": "smtp-host",
+          "port": 465,
+          "secure": true,
+          "auth": {
+            "user": "your-email@yahoo.com",
+            "pass": "your-app-password"
+          }
+        },
+        "imap": {
+          "user": "your-email@yahoo.com",
+          "pass": "your-app-password",
+          "host": "imap-host",
+          "port": 993,
+          "tls": true
+        }
+      }
+    }
+    ```
+
+## Email Setup Notes
+    
+    - Use app-specific passwords for Email account
+    - For Gmail, enable 2FA and generate an app password
+    - The `pass` field is used for both SMTP and IMAP authentication
+
+## Basic Usage
+
+Run a task from CLI:
+    
+    ```bash
+    node ./src/app.js "Fetch https://example.com, extract text, and summarize it"
+    ```
+
+Another example:
+    
+    ```bash
+    node ./src/app.js "Summarize www.example.com then email to example@example.com in Chinese"
+    ```
+
+The output will include workflow information, for example:
+
+    ```json
+    {
+      "taskId": "task_123",
+      "workflowId": 12,
+      "workflowSource": "restricted_planning",
+      "normalizedRequestTemplate": "Summarize <URL> then email to <EMAIL> in Chinese",
+      "plan": {
+        "fetch_url": ["url"],
+        "extract_text_from_html": [],
+        "summarize_text": [],
+        "translate_text": ["targetLanguage"],
+        "send_email": ["address", "subject"]
+      },
+      "steps": [
+        {
+          "stepName": "fetch_url",
+          "output": {},
+          "validation": {}
+        }
+      ]
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
     }
     ```
 
     ### Email Setup Notes
 
+<<<<<<< HEAD
     - Use app-specific passwords for Email account
     - For Gmail, enable 2FA and generate an app password
     - The `pass` field is used for both SMTP and IMAP authentication
+=======
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
 
     ---
 
+<<<<<<< HEAD
     ## Basic Usage
 
     Run a task from CLI:
@@ -310,21 +516,35 @@ Edit `config.json`:
     ### Disable a workflow
     Internally this sets the workflow status to `inactive`.
 
+=======
+## List all workflows
+    ```bash
+    node ./src/app.js admin list-workflows
+    ```
+
+## Activate a workflow
+    ```bash
+    node ./src/app.js admin activate-workflow 12
+    ```
+
+## Disable a workflow
+Internally this sets the workflow status to `inactive`.
+
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
     ```bash
     node ./src/app.js admin disable-workflow 12
     ```
 
-### Reject a workflow
-```bash
-node ./src/app.js admin reject-workflow 12
-```
+## Reject a workflow
+    ```bash
+    node ./src/app.js admin reject-workflow 12
+    ```
 
 ### Delete a workflow
 ```bash
 node ./src/app.js admin delete-workflow 12
 ```
 
----
 
 ## Programmatic Usage
 
@@ -335,6 +555,7 @@ node ./src/app.js admin delete-workflow 12
     const promptBuilder = require('./src/prompt-builder');
     const logger = require('./src/logger');
     const { config } = require('./src/config');
+<<<<<<< HEAD
 
     (async function () {
       const taskRepository = new TaskRepository();
@@ -356,6 +577,28 @@ node ./src/app.js admin delete-workflow 12
     ```
 
     ---
+=======
+    
+    (async function () {
+      const taskRepository = new TaskRepository();
+      await taskRepository.init();
+    
+      const services = {
+        config,
+        taskRepository,
+        llmProvider,
+        promptBuilder,
+        logger
+      };
+    
+      const engine = new TaskEngine(services);
+      const result = await engine.runTask('Fetch https://example.com and summarize it');
+    
+      console.log(result);
+    })();
+    ```
+
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
 
 ## Example Workflow
 
@@ -365,90 +608,90 @@ For input:
     Fetch https://example.com, extract text, and summarize it
     ```
 
-### Planning Phase
+## Planning Phase
 The framework may generate:
 
     ```json
     {"fetch_url":[],"extract_text_from_html":[],"summarize_text":[]}
     ```
 
-### Building Steps Phase
+## Building Steps Phase
 The framework may fill parameters like:
 
-```json
-{
-  "steps": [
+    ```json
     {
-      "stepIndex": 0,
-      "stepName": "fetch_url",
-      "requiresAI": false,
-      "payload": {
-        "url": "https://example.com"
-      }
-    },
-    {
-      "stepIndex": 1,
-      "stepName": "extract_text_from_html",
-      "requiresAI": false,
-      "payload": {}
-    },
-    {
-      "stepIndex": 2,
-      "stepName": "summarize_text",
-      "requiresAI": true,
-      "payload": {
-        "maxLength": "200 words"
-      }
+      "steps": [
+        {
+          "stepIndex": 0,
+          "stepName": "fetch_url",
+          "requiresAI": false,
+          "payload": {
+            "url": "https://example.com"
+          }
+        },
+        {
+          "stepIndex": 1,
+          "stepName": "extract_text_from_html",
+          "requiresAI": false,
+          "payload": {}
+        },
+        {
+          "stepIndex": 2,
+          "stepName": "summarize_text",
+          "requiresAI": true,
+          "payload": {
+            "maxLength": "200 words"
+          }
+        }
+      ]
     }
-  ]
-}
-```
+    ```
 
-### Execution Phase
+## Execution Phase
 The program runs each step in sequence and validates outputs.
 
-### Persistence Phase
+## Persistence Phase
 If this plan is newly generated, the normalized request template, skill sequence, and structured parameter guardrail can be saved into `approved_workflow_templates`.
 
----
+
 
 ## Adding New Skills
 
 Create a new file in `src/skills/`, for example `my_skill.js`:
-
-```javascript
-module.exports = {
-  stepName: 'my_skill',
-  requiresAI: false,
-  payloadDefinition: {
-    text: 'The input text for processing.',
-    url: 'The URL to fetch.'
-  },
-  description: 'Description of what this skill does',
-  execute: async function (context, services, stepDefinition) {
-    return { result: 'output' };
-  },
-  validate: async function (context, result, stepDefinition) {
-    const errors = [];
-
-    return {
-      valid: errors.length === 0,
-      errors
+    
+    ```javascript
+    module.exports = {
+      stepName: 'my_skill',
+      requiresAI: false,
+      payloadDefinition: {
+        text: 'The input text for processing.',
+        url: 'The URL to fetch.'
+      },
+      description: 'Description of what this skill does',
+      execute: async function (context, services, stepDefinition) {
+        return { result: 'output' };
+      },
+      validate: async function (context, result, stepDefinition) {
+        const errors = [];
+    
+        return {
+          valid: errors.length === 0,
+          errors
+        };
+      }
     };
-  }
-};
-```
+    ```
 
 The skill will be loaded automatically on next startup.
 
----
+
 
 ## Skill payloadDefinition and dynamic payload assignment
 
-- Each skill may define a `payloadDefinition` object
-- `buildFillSkillParameterPrompt()` uses this to tell the LLM what parameters it should extract
-- During step building, the LLM fills payload fields based on user input
-- If a parameter is not available directly from user input, the step implementation can still derive it from prior step outputs
+    - Each skill may define a `payloadDefinition` object
+    - `buildFillSkillParameterPrompt()` uses this to tell the LLM what parameters it should extract
+    - During step building, the LLM fills payload fields based on user input
+    - If a parameter is not available directly from user input, the step implementation can still derive it from prior step outputs
 
 This keeps the system abstract and avoids hardcoding payload values for every case.
 
@@ -458,48 +701,49 @@ This keeps the system abstract and avoids hardcoding payload values for every ca
 
 Examples of built-in skills include:
 
-- `fetch_url`: downloads webpage content
-- `extract_text_from_html`: extracts readable text from HTML
-- `detect_language`: detects text language
-- `translate_text`: translates text
-- `summarize_text`: summarizes text
-- `receive_email`: retrieves latest email from IMAP inbox
-- `send_email`: sends email via SMTP
-- `search_web`: performs web search
-- `format_output`: formats final result
+    - `fetch_url`: downloads webpage content
+    - `extract_text_from_html`: extracts readable text from HTML
+    - `detect_language`: detects text language
+    - `translate_text`: translates text
+    - `summarize_text`: summarizes text
+    - `receive_email`: retrieves latest email from IMAP inbox
+    - `send_email`: sends email via SMTP
+    - `search_web`: performs web search
+    - `format_output`: formats final result
 
----
+
 
 ## SQLite Tables
+    
+    The framework uses SQLite for persistence.
 
-The framework uses SQLite for persistence.
+## `tasks`
+    Stores the top-level task record.
 
-### `tasks`
-Stores the top-level task record.
+## `task_steps`
+    Stores each step in execution order.
 
-### `task_steps`
-Stores each step in execution order.
+## `task_events`
+    Stores detailed task events for debugging and auditing.
 
-### `task_events`
-Stores detailed task events for debugging and auditing.
+## `workflow_templates`
+    Stores reusable workflow templates:
 
-### `workflow_templates`
-Stores reusable workflow templates:
+    - `raw_request`
+    - `normalized_request_template`
+    - `planned_skills`
+    - `source`
+    - `status`
+    - `created_at`
+    - `updated_at`
 
-- `raw_request`
-- `normalized_request_template`
-- `planned_skills`
-- `source`
-- `status`
-- `created_at`
-- `updated_at`
 
----
 
 ## Development
 
-### Project Structure
+## Project Structure
 
+<<<<<<< HEAD
 ```text
   src/
       ├── app.js
@@ -518,8 +762,28 @@ Stores reusable workflow templates:
           ├── extract_text_from_html.js
           └── ...
 ```
+=======
+    ```text
+    src/
+    ├── app.js
+    ├── config.js
+    ├── input-provider.js
+    ├── llm-provider.js
+    ├── logger.js
+    ├── prompt-builder.js
+    ├── skill-utils.js
+    ├── skills.js
+    ├── task-engine.js
+    ├── task-repository.js
+    ├── validators.js
+    └── skills/
+        ├── fetch_url.js
+        ├── extract_text_from_html.js
+        └── ...
+    ```
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
 
-### Testing
+## Testing
 
 Test module loading:
 
@@ -539,10 +803,10 @@ List workflows:
     node ./src/app.js admin list-workflows
     ```
 
----
 
 ## Troubleshooting
 
+<<<<<<< HEAD
   ### Ollama connection failed
   Make sure Ollama is running and the configured URL is correct.
 
@@ -551,11 +815,27 @@ List workflows:
 
   ### Database errors
   Make sure the SQLite file path is writable.
+=======
+### Ollama connection failed
+    Make sure Ollama is running and the configured URL is correct.
 
----
+### Skill not found
+    Make sure the skill file exists in `src/skills/` and exports a valid `stepName`.
+
+### Database errors
+    Make sure the SQLite file path is writable.
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
+
 
 ## Contributing
+    
+    1. Fork the repository
+    2. Create a feature branch
+    3. Add or improve skills in `src/skills/`
+    4. Test thoroughly
+    5. Submit a pull request
 
+<<<<<<< HEAD
       1. Fork the repository
       2. Create a feature branch
       3. Add or improve skills in `src/skills/`
@@ -568,3 +848,13 @@ List workflows:
 
   MIT License - see `LICENSE` for details.
  
+=======
+
+
+## License
+
+    MIT License - see `LICENSE` for details.
+    #   A I _ A U T O M A T I O N 
+ 
+ 
+>>>>>>> f511128c2e031776d4db90f5c46e1ff844ebb6b2
