@@ -7,6 +7,7 @@ module.exports = {
   payloadDefinition: {
     address: 'The recipient email address.',
     subject: 'Email subject.'
+   
   },
   description: 'Send email with task results to the specified recipient.',
   

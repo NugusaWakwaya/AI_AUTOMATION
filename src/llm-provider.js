@@ -175,7 +175,6 @@ async function generateJson(prompt) {
     
   }
 }
-
 module.exports = {
   generateText,
   generateJson
